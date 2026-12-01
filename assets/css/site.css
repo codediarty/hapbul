@@ -1611,3 +1611,79 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
 .mh-more { margin-top: 14px; font-weight: 600; }
 .mh-ans { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line-2); }
 .mh-msg { align-self: center; font-size: 14px; color: var(--red-700); }
+
+/* 2026.12.01 자소서 탈락 유형 테스트(/test/, /test/r/<유형>/): 불합격 도장을 닮은 유형 표시, 한 문항씩 넘기는 카드 */
+.tt-stamp { display: inline-block; padding: 3px 10px; border: 2.5px solid var(--red); border-radius: 10px; color: var(--red); font-weight: 800; font-size: 15px; letter-spacing: -0.02em; line-height: 1.3; transform: rotate(-5deg); background: rgba(255, 255, 255, 0.9); white-space: nowrap; }
+.tt-stamp.is-near, .is-near .tt-stamp { border-color: var(--blue); color: var(--blue); }
+.tt-stamp.is-big { padding: 10px 22px; border-width: 4px; border-radius: 16px; font-size: clamp(28px, 4vw, 38px); }
+.hero-cta .hero-test { border: 1px solid var(--line); }
+.tt { max-width: 760px; margin: 0 auto 56px; padding: 32px; border: 1px solid var(--line); border-radius: 20px; background: #fff; box-shadow: 0 24px 60px -40px rgba(14, 22, 48, 0.35); scroll-margin-top: 90px; }
+.tt-intro { text-align: center; }
+.tt-meta { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.tt-meta span { padding: 5px 12px; border-radius: 999px; background: var(--surface); font-size: 14px; font-weight: 600; color: var(--text); }
+.tt-note { margin-top: 14px; font-size: 14px; color: var(--muted); }
+.tt-prog { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.tt-prog i { flex: 1; height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.tt-prog b { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--blue); transition: width 0.25s ease; }
+.tt-q h2 { margin: 22px 0 18px; font-size: clamp(21px, 2.6vw, 26px); line-height: 1.4; letter-spacing: -0.03em; outline: none; }
+.tt-opts { display: grid; gap: 10px; }
+.tt-opt { width: 100%; padding: 16px 18px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; font: inherit; font-size: 16px; font-weight: 600; color: var(--ink); text-align: left; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.tt-opt:hover { border-color: var(--blue-600); background: var(--blue-50); }
+.tt-opt[aria-pressed="true"] { border-color: var(--blue-600); background: var(--blue-50); color: var(--blue-700); }
+.tt-opt:focus-visible { outline: 3px solid var(--blue-100); outline-offset: 2px; }
+.tt-back { margin-top: 16px; padding: 6px 2px; border: 0; background: none; font: inherit; font-size: 14px; color: var(--muted); text-decoration: underline; cursor: pointer; }
+.tt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 18px 0 8px; }
+.tt-tile { display: grid; gap: 8px; align-content: start; padding: 18px 16px 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--text); text-decoration: none; transition: border-color 0.15s, transform 0.15s; }
+.tt-tile:hover { border-color: var(--blue-600); transform: translateY(-2px); color: var(--text); }
+.tt-tile .tt-stamp { justify-self: start; font-size: 14px; }
+.tt-tile b { font-size: 16px; color: var(--ink); }
+.tt-tile > span:last-child { font-size: 14px; line-height: 1.55; }
+.tt-grid.is-small .tt-tile { padding: 14px; }
+.tt-rhead .tt-res { max-width: 720px; margin: 18px auto 0; text-align: center; }
+.tt-kicker { font-size: 16px; font-weight: 700; color: var(--muted); }
+.tt-res.is-me .tt-kicker { color: var(--blue-700); }
+.tt-card { margin-top: 14px; padding: 34px 24px 30px; border: 1px solid var(--line); border-radius: 22px; background: #fff; box-shadow: 0 24px 60px -40px rgba(14, 22, 48, 0.4); }
+.tt-card h1 { margin: 22px auto 0; font-size: clamp(34px, 5vw, 52px); }
+.tt-tag { margin-top: 10px; font-size: 18px; color: var(--text); }
+.tt-share { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; }
+.tt-share .btn { margin-top: 0; }
+.tt-share .btn-white, .tt-cta .btn-white { border: 1px solid var(--line); }
+.tt-also { margin-top: 14px; font-size: 15px; color: var(--text); }
+.tt-also a { font-weight: 700; }
+.tt-msg { min-height: 1.4em; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--blue-700); }
+.tt-desc { font-size: 18px; line-height: 1.75; color: var(--ink); }
+.tt-cta { margin: 32px 0 8px; padding: 24px; border-radius: 18px; background: var(--navy); color: #C9D3EA; }
+.tt-cta b { color: #fff; }
+.tt-cta-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.tt-band { padding: 72px 0; background: var(--navy); color: #C9D3EA; }
+.tt-band-in { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; }
+.tt-band-k { font-size: 15px; font-weight: 700; color: #8FB0FF; }
+.tt-band h2 { margin: 10px 0 14px; color: #fff; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.25; letter-spacing: -0.04em; }
+.tt-band p { line-height: 1.75; }
+.tt-band .btn { margin-top: 22px; }
+.tt-band-stamps { display: flex; flex-wrap: wrap; gap: 14px 12px; justify-content: center; }
+.tt-band-stamps .tt-stamp { font-size: 20px; padding: 6px 14px; background: transparent; border-color: #FF5A6B; color: #FF5A6B; }
+.tt-band-stamps .tt-stamp:nth-child(even) { transform: rotate(4deg); }
+.tt-band-stamps .tt-stamp.is-near { border-color: #8FB0FF; color: #8FB0FF; }
+@media (max-width: 860px) {
+  .tt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tt-band-in { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .tt { padding: 22px 18px; border-radius: 16px; }
+  .tt-grid { grid-template-columns: 1fr; }
+  .tt-share .btn { flex: 1 1 calc(50% - 8px); }
+  .tt-cta-acts .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .tt-tile, .tt-prog b, .tt-opt { transition: none; } .tt-tile:hover { transform: none; } }
+
+/* 2026.12.01 공유 보상: 결과를 공유하면 잠긴 사유 1건을 더 연다 */
+.bonus { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 14px; padding: 14px 16px; border: 1px dashed var(--blue-100); border-radius: 12px; background: var(--blue-50); }
+.bonus p { flex: 1 1 240px; font-size: 14.5px; line-height: 1.6; color: var(--blue-700); }
+.bonus p span { display: block; font-size: 13px; color: var(--muted); }
+.bonus .btn-white { border: 1px solid var(--blue-100); color: var(--blue-700); }
+.finding + .finding { margin-top: 12px; }
+.finding.is-new { animation: bonusIn 0.6s ease; }
+.bonus-done { margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--blue-700); }
+@keyframes bonusIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .finding.is-new { animation: none; } }
