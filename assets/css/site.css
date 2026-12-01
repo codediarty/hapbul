@@ -1687,3 +1687,30 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
 .bonus-done { margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--blue-700); }
 @keyframes bonusIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .finding.is-new { animation: none; } }
+
+/* 2026.12.01 상품 단순화: 결과 화면 안내는 첨삭(Edit) 하나를 크게, 합격예측은 '이유만 먼저 보기' 작은 선택지 */
+.offer-grid.is-one { grid-template-columns: minmax(0, 620px); }
+.offer-tag { align-self: flex-start; margin-bottom: 10px; padding: 4px 10px; border-radius: 999px; background: var(--blue-50); color: var(--blue-700); font-size: 13px; font-weight: 700; }
+.offer-alt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin-top: 16px; font-size: 14.5px; color: #C5CEE3; }
+.offer-alt-btn { padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: #fff; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.offer-alt-btn:hover { color: #8FB0FF; }
+.offer-alt small { font-size: 13px; color: #8E9BBD; }
+.offer-alt .offer-sample { display: inline; margin: 0; color: #8FB0FF; }
+.offer.is-flash { animation: offerFlash 1.2s ease; }
+@keyframes offerFlash { 0% { box-shadow: 0 0 0 0 rgba(31, 94, 255, 0.55); } 100% { box-shadow: 0 0 0 18px rgba(31, 94, 255, 0); } }
+@media (prefers-reduced-motion: reduce) { .offer.is-flash { animation: none; } }
+
+/* 2026.12.01 첫 화면 단순화: 첨삭 안내(결과 칸 바로 아래)와 '더 보기'로 접은 나머지 */
+.edit-sec .plans { margin-top: 28px; }
+.edit-alt { max-width: 760px; margin: 22px auto 0; text-align: center; font-size: 15px; line-height: 1.7; color: var(--text); }
+.edit-alt a { font-weight: 600; }
+.edit-safe { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 10px; font-size: 13.5px; color: var(--muted); }
+.edit-safe svg { width: 14px; height: 14px; flex: none; }
+.home-more { border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); background: var(--surface); }
+.home-more > summary { display: flex; justify-content: center; padding: 26px 20px; list-style: none; cursor: pointer; }
+.home-more > summary::-webkit-details-marker { display: none; }
+.home-more > summary span { display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 15px; font-weight: 700; color: var(--ink); text-align: center; line-height: 1.5; }
+.home-more > summary span::after { content: '+'; font-size: 20px; line-height: 1; color: var(--blue-600); }
+.home-more[open] > summary span::after { content: '−'; }
+.home-more > summary:hover span { border-color: var(--blue-600); }
+.home-more > summary:focus-visible span { outline: 3px solid var(--blue-100); outline-offset: 2px; }
