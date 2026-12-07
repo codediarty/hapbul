@@ -1,4 +1,4 @@
-/*! 빌드업 글자수 세기: 입력한 글은 이 브라우저 안에서만 센다 (서버로 보내지 않음) */
+/*! 문서빌드업 글자수 세기: 입력한 글은 이 브라우저 안에서만 센다 (서버로 보내지 않음) */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };

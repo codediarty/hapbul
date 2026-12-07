@@ -1,11 +1,11 @@
 {
- "name": "빌드업",
- "short_name": "빌드업",
+ "name": "문서빌드업",
+ "short_name": "문서빌드업",
  "description": "과제·레포트, 논문, 자기소개서, 발표자료, 사업계획서까지 요청사항만 적으면 사람이 처음부터 직접 초안을 씁니다. AI 없이 작성하고 카피킬러로 표절률과 AI 작성률을 검수한 뒤 보내 드려요. 논문 99,000원, 그 밖의 문서 39,000원.",
  "start_url": "/",
  "display": "standalone",
  "background_color": "#FFFFFF",
- "theme_color": "#0F1D18",
+ "theme_color": "#0E2250",
  "lang": "ko",
  "icons": [
   {

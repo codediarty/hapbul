@@ -1,4 +1,4 @@
-/*! 빌드업: 메뉴, 의뢰 창(분야 고르기, 요청사항, 참고 파일), 결제 이동
+/*! 문서빌드업: 메뉴, 의뢰 창(분야 고르기, 요청사항, 참고 파일), 결제 이동
  * 결제 전에는 아무것도 서버로 보내지 않는다. 요청사항과 참고 파일은 이 브라우저(IndexedDB)에만 잠시 맡겨 두고
  * 성균관컨설팅(아임웹) 결제 페이지로 간다. 결제를 마치고 /order/ 로 돌아오면 order.js 가 주문번호와 함께 접수한다.
  */
@@ -85,7 +85,7 @@
   function pickStep() {
     cur = '';
     $('shPick').hidden = false; $('shWrite').hidden = true; $('shFoot').hidden = true; $('shBack').hidden = true;
-    $('shIco').innerHTML = LOGO;
+    $('shIco').innerHTML = LOGO; $('shIco').classList.add('is-mark');
     $('shTitle').textContent = '무엇을 맡기시겠어요?';
     $('shSub').textContent = '분야를 고르면 바로 요청사항을 적을 수 있어요.';
   }
@@ -93,7 +93,7 @@
     var c = B.cats[cat]; if (!c) { pickStep(); return; }
     cur = cat;
     $('shPick').hidden = true; $('shWrite').hidden = false; $('shFoot').hidden = false; $('shBack').hidden = false;
-    $('shIco').innerHTML = c.icon;
+    $('shIco').innerHTML = c.icon; $('shIco').classList.remove('is-mark');
     $('shTitle').textContent = c.name + ' 초안 의뢰';
     $('shSub').innerHTML = '<b>' + esc(c.priceText) + '</b>, 보통 ' + c.days + '일 안에 받아요';
     $('shChips').innerHTML = c.chips.map(function (x) { return '<button type="button" data-chip="' + esc(x) + '">' + esc(x) + '</button>'; }).join('');
@@ -207,7 +207,7 @@
     }
     if (!c.payUrl) {
       // 결제 상품이 아직 없을 때: 요청사항을 담은 메일을 열어 운영자에게 보내게 한다
-      var mail = 'mailto:' + B.contact + '?subject=' + encodeURIComponent('[빌드업 의뢰] ' + c.name + ' ' + c.priceText) + '&body=' + encodeURIComponent(text + '\n\n(참고 파일이 있으면 이 메일에 첨부해 주세요)');
+      var mail = 'mailto:' + B.contact + '?subject=' + encodeURIComponent('[문서빌드업 의뢰] ' + c.name + ' ' + c.priceText) + '&body=' + encodeURIComponent(text + '\n\n(참고 파일이 있으면 이 메일에 첨부해 주세요)');
       showErr('shErr', '지금 결제 연결을 마무리하고 있어요. <a href="' + mail + '">이 요청사항을 메일로 보내기</a>를 누르면 결제 안내를 바로 보내 드릴게요.');
       $('shErr').classList.add('is-info');
       return;
