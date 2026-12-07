@@ -1,0 +1,45 @@
+<script>
+/* 문서빌드업(hapbul.kr): 문서빌드업 상품과 옛 합불 상품을 결제하면 결제 완료 화면에서 hapbul.kr/order 접수 화면으로 돌려보낸다. 다른 상품 결제에는 아무 일도 하지 않는다.
+   문서빌드업 상품 번호는 BU 에, 옛 합불 상품(150~153)은 MAP 에 있다. 2026.12.07 문서빌드업 추가 */
+(function () {
+  var MAP = { '150': 'report', '151': 'care', '152': 'bizReport', '153': 'bizCare' }, BU = { '255': 'report', '256': 'thesis', '257': 'cover', '258': 'ppt', '259': 'docs' }, KEY = 'hapbul_pay';
+  for (var k in BU) MAP[k] = 'bu-' + BU[k];
+  function q(k) { try { return new URLSearchParams(location.search).get(k) || ''; } catch (e) { return ''; } }
+  function read() { try { return JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+  function start() {
+    var path = location.pathname;
+    if (path.indexOf('/shop_payment_complete') === 0) {
+      var o = read(), code = q('order_code'), no = q('order_no');
+      if (!o || Date.now() - o.t > 6 * 3600 * 1000) return;
+      if (!((code && o.code === code) || (!code && no && o.no === no))) return;
+      try { sessionStorage.removeItem(KEY); } catch (e) {}
+      var bu = /^bu-/.test(o.p), oc = code || o.code || '', url = 'https://hapbul.kr/order/?no=' + encodeURIComponent(no || o.no || '') + '&p=' + o.p + (oc ? '&c=' + encodeURIComponent(oc) : '') + '&from=pay', waited = 0;
+      var t = setInterval(function () {
+        waited += 300;
+        var txt = document.body ? document.body.innerText : '', ready = /주문번호|결제 ?금액|결제 ?완료|주문 ?완료/.test(txt);
+        if (!ready && waited < 6000) return;
+        clearInterval(t);
+        // 가상계좌, 무통장은 입금 안내를 먼저 보게 하고 버튼으로 이동한다
+        var deposit = /가상계좌|입금 ?계좌|입금 ?기한|무통장/.test(txt);
+        var msg = bu ? (deposit ? '입금 계좌를 확인한 뒤 문서빌드업에서 의뢰서를 접수해 두세요. 입금이 확인되면 바로 작업을 시작해요.' : '결제가 끝났어요. 써 두신 의뢰서를 문서빌드업에서 접수합니다.')
+          : (deposit ? '입금 계좌를 확인한 뒤 문서를 접수해 두세요. 입금이 확인되면 바로 진행합니다.' : '결제가 끝났습니다. 문서를 접수하러 이동합니다.');
+        var bar = document.createElement('div');
+        bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483000;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center;padding:16px 20px calc(16px + env(safe-area-inset-bottom));background:#0E2250;color:#fff;font:600 15px/1.5 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;box-shadow:0 -10px 30px rgba(14,34,80,.25)';
+        bar.innerHTML = '<span>' + msg + '</span><a href="' + url + '" style="padding:10px 18px;border-radius:10px;background:#1D5FD1;color:#fff;font-weight:800;text-decoration:none">' + (bu ? '문서빌드업에서 의뢰 접수하기' : '문서 접수하기') + '</a>';
+        document.body.appendChild(bar);
+        if (!deposit) setTimeout(function () { location.replace(url); }, 1500);
+      }, 300);
+      return;
+    }
+    if (path.indexOf('/shop_payment') === 0) {
+      var tries = 0, timer = setInterval(function () {
+        var links = document.querySelectorAll('a[href*="shop_view/?idx="]'), p = '';
+        for (var i = 0; i < links.length; i++) { var m = (links[i].getAttribute('href') || '').match(/idx=(\d+)/); if (m && MAP[m[1]]) { p = MAP[m[1]]; break; } }
+        if (p) { clearInterval(timer); try { sessionStorage.setItem(KEY, JSON.stringify({ p: p, code: q('order_code'), no: q('order_no'), t: Date.now() })); } catch (e) {} }
+        else if (++tries > 40) clearInterval(timer);
+      }, 250);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
