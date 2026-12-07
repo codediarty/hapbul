@@ -1,6 +1,237 @@
-/*! 합불 결제 후 문서 접수
- * 결과 화면에서 결제 버튼을 누르면 판정한 문서를 이 탭에만 잠시 두고 성균관컨설팅 결제로 간다(app.js).
- * 결제가 끝나면 성균관컨설팅 결제 완료 화면의 공통 코드가 이 화면(/order/?no=주문번호&p=상품)으로 돌려보내고,
- * 이 화면은 맡겨 둔 문서를 주문번호와 함께 운영자에게 보낸다. 결제 전에는 아무것도 보내지 않는다.
+/*! 빌드업 결제 후 의뢰 접수 (/order/)
+ * 아임웹 결제 완료 화면의 공통 코드가 /order/?no=주문번호&p=bu-분야&c=주문코드&from=pay 로 돌려보낸다.
+ * 이 화면은 결제 전에 이 브라우저에 맡겨 둔 의뢰서(요청사항, 참고 파일)를 주문번호와 함께 접수 서버로 보낸다.
+ * 서버는 아임웹에서 결제를 확인한 뒤 운영자에게 의뢰서와 파일을, 고객에게 접수 확인 메일을 보낸다.
  */
-!function(){"use strict";var e=window.HapbulEngine,t=window.HapbulExtract,n=window.HAPBUL_CONFIG||{};if(e){var r="hapbul:order",o="hapbul:file",i=3e4,a={report:"합불 합격예측",care:"합불 첨삭(Edit)",bizReport:"합불 사업계획서 합격예측",bizCare:"합불 사업계획서 첨삭(Edit)"},c={report:["priceReport","slaReport","payReportUrl"],care:["priceCare","slaCare","payCareUrl"],bizReport:["priceBizReport","slaBizReport","payBizReportUrl"],bizCare:["priceBizCare","slaBizCare","payBizCareUrl"]};if(window.HapbulOrder={product:k,keep:N,read:C,pending:j,finish:z,send:W,won:T},document.getElementById("orderPage")){var u=function(e){return document.getElementById(e)},d=function(e){return String(null==e?"":e).replace(/[&<>"']/g,function(e){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[e]})},l=new URLSearchParams(location.search),s=S(l.get("no")),p=c[l.get("p")]?l.get("p"):"",f=String(l.get("c")||"").replace(/[^0-9A-Za-z_-]/g,"").slice(0,60),m=document.currentScript||document.querySelector('script[src*="order."]');if(t)try{t.configure({vendorBase:new URL("../vendor/",m.src).href,urls:n.vendor})}catch(e){t.configure({vendorBase:"/assets/vendor/",urls:n.vendor})}var g=null,h=j(),v=C(),y={file:null,name:""};if(u("ordFile").addEventListener("change",function(){var e=this.files&&this.files[0];e&&t&&(u("ordErr").hidden=!0,u("ordFileName").textContent="읽는 중…",t.fromFile(e).then(function(t){y.file=e,y.name=t.name,u("ordText").value=t.text,u("ordFileName").textContent=t.name,H()}).catch(function(e){y.file=null,y.name="",u("ordFileName").textContent="파일을 고르세요";var t=u("ordErr");t.textContent=e&&e.code&&e.message||"문서를 읽지 못했습니다. 내용을 붙여 넣어 주세요.",t.hidden=!1}))}),u("ordText").addEventListener("input",function(){this.value.trim()||(y.file=null,y.name="",u("ordFileName").textContent="파일을 고르세요"),H()}),u("ordForm").addEventListener("submit",function(t){t.preventDefault();var n=u("ordErr"),r=S(u("ordNo").value),o=u("ordText").value,i=o.replace(/\s/g,"").length;if(n.hidden=!0,r.length<6)return n.textContent="주문번호를 적어 주세요. 결제 완료 화면이나 주문 확인 문자에 있는 숫자입니다.",n.hidden=!1,void u("ordNo").focus();if(i<200)return n.textContent=i?"문서 내용이 공백 제외 "+i+"자입니다. 200자 이상이어야 접수할 수 있습니다.":"문서 파일을 고르거나 내용을 붙여 넣어 주세요.",void(n.hidden=!1);var a=u("ordProduct").value,c=u("ordOrg").value.trim(),l=u("ordJob").value.trim(),s=e.detectDocType(o),p={text:o,org:c,job:l,docType:s,orgType:e.detectOrgType(c,s),jd:""},f=e.analyze(p);if(!f.ok)return n.textContent="lang"===f.error?"현재는 한국어로 작성된 문서만 접수할 수 있습니다.":"문서 분량이 부족합니다. 공백 제외 200자 이상의 문서를 올려 주세요.",void(n.hidden=!1);var m=u("ordSend");m.disabled=!0,m.textContent="보내는 중입니다",W({product:a,no:r,r:f,ann:e.annotate(p,f),input:p,text:e.normalize(o),name:y.name||"붙여 넣은 글",file:y.file,via:"form"}).then(function(e){m.disabled=!1,m.textContent="문서 보내기",e.ok?(z({receipt:e.receipt,no:e.no,product:a,org:f.org,status:e.status}),I(e,[["문서",d(y.name||"붙여 넣은 글")]])):O("ordErr",e)})}),u("ordOther").addEventListener("click",function(){h=null,P()}),u("ordAgain").addEventListener("click",function(){h=null,u("ordText").value="",y.file=null,y.name="",H(),P(),u("ordNo").value="";try{u("ordNo").focus()}catch(e){}}),u("ordWorkRetry").addEventListener("click",function(){B(h,S(u("ordWorkNo").value)||s)}),u("ordWorkSend").addEventListener("click",function(){var e=S(u("ordWorkNo").value);if(e.length<6){var t=u("ordWorkErr");return t.textContent="결제 완료 화면이나 주문 확인 문자에 있는 주문번호를 적어 주세요.",t.hidden=!1,void u("ordWorkNo").focus()}B(h,e)}),!v||!v.sent||s&&v.no!==s)h&&s?B(h,s):h?function(t){var n=U(t);if(n){D("ordWork");var r=k(p||t.product);u("ordWorkTitle").textContent="판정한 문서를 보낼 준비가 되었습니다",u("ordWorkSum").innerHTML=F([["상품",d(r.name)],["문서",d(t.name||"붙여 넣은 글")],[e.isBizType(n.r.docType)?"지원 사업":"지원처",d(n.r.org||"")],["판정",d(n.r.bandLabel+" "+n.r.total+"점")]]),u("ordWorkBusy").hidden=!0,u("ordWorkAsk").hidden=!1,u("ordWorkRetry").hidden=!0}else P()}(h):P();else{var b=k(v.product);I({ok:!0,status:v.status||"manual",receipt:v.receipt,no:v.no,p:b})}}}function k(e){var t=c[e]?e:"report",r=c[t];return{key:t,name:a[t],price:n[r[0]],sla:n[r[1]]||"",url:n[r[2]]||n.storeUrl||"#"}}function T(e){return"number"==typeof e?e.toLocaleString("ko-KR")+"원":""}function x(e){var t=new Date(e);try{return new Intl.DateTimeFormat("ko-KR",{timeZone:"Asia/Seoul",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(t)}catch(e){return t.getMonth()+1+". "+t.getDate()+". "+("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2)}}function S(e){return String(e||"").replace(/[^0-9A-Za-z-]/g,"").slice(0,40)}function w(e,t){for(var n=Math.min(e.length,Math.max(t,0));n>0&&JSON.stringify(e.slice(0,n)).length>t;)n-=500;return Math.max(n,0)}function L(e){return"fail"===e.band?"불합격 사유":"edge"===e.band?"탈락 위험 요인":"감점 요인"}function C(){try{return JSON.parse(sessionStorage.getItem(r)||"null")}catch(e){return null}}function N(e){try{return sessionStorage.setItem(r,JSON.stringify(e)),!0}catch(e){return!1}}function j(){var e=C();return e&&e.input&&!e.sent&&Date.now()-(e.at||0)<432e5?e:null}function z(e){N({sent:Date.now(),receipt:e.receipt,no:e.no,product:e.product,org:e.org||"",status:e.status||""});try{sessionStorage.removeItem(o)}catch(e){}}function R(e,t){return new Promise(function(n){if(e&&e.size<=8388608&&window.FileReader){var r=new FileReader;return r.onload=function(){n({name:e.name,type:e.type||"",size:e.size,data:String(r.result).split(",")[1]||""})},r.onerror=function(){n(null)},void r.readAsDataURL(e)}n(e?{name:e.name,type:e.type||"",size:e.size,data:"",skipped:!0}:function(e){try{var t=JSON.parse(sessionStorage.getItem(o)||"null");return!t||!t.data||e&&t.name!==e?null:t}catch(e){return null}}(t))})}function E(t){var n,r=k(t.product),o=t.r,i=e.isBizType(o.docType),a=Date.now(),c=(n=t.text,String(n||"").replace(/(\d{6})\s?-\s?[1-4]\d{6}/g,"$1-*******")),u=S(t.no),d=o.findings.map(function(e){return"["+e.sevLabel+"] "+e.areaLabel+": "+e.title}),l=o.findings.filter(function(e){return 3===e.sev}).length,s=(i?"지원 사업: ":"지원처: ")+(o.org||"입력 없음")+" / "+(i?"사업 분야: ":"직무: ")+(o.job||"입력 없음"),p=(t.at?"결제하러 감 "+x(t.at)+", ":"")+"문서 접수 "+x(a),f=[("auto"===t.via?"결제를 마친 고객이 합불로 돌아와 판정한 문서가 자동으로 접수됐습니다.":"결제한 고객이 합불 접수 화면에서 문서를 올렸습니다.")+" 아임웹 주문 관리에서 "+(u?"주문번호 "+u+"의 ":"같은 상품의 ")+"결제를 확인하고 진행하세요. 결과는 아임웹 주문의 이메일로 보냅니다.","","주문번호: "+(u||"입력 없음"),"상품: "+r.name+" "+T(r.price)+(r.sla?" ("+r.sla+")":""),"시각: "+p,"접수번호: "+o.receipt,s,"문서: "+o.docLabel+" · 기준: "+o.orgTypeLabel+" · "+(t.name||"붙여 넣은 글")+" · 본문 "+c.length.toLocaleString("ko-KR")+"자","판정: "+o.bandLabel+" "+o.total+"점 (서류 합격 기준 "+o.line+"점)","영역: "+o.areas.map(function(e){return e.label+" "+e.score}).join(" / "),"불합격 필터링 문장: "+(t.ann&&t.ann.flagged||0)+"개",L(o)+" "+d.length+"건"+(l?" (결정적 "+l+"건)":"")].concat(d.slice(0,40).map(function(e,t){return"  "+(t+1)+". "+e}));return{p:r,r:o,bz:i,no:u,now:a,when:p,text:c,who:s,reasons:d,crit:l,lines:f,subject:"[합불 접수] "+r.name+" | "+(u?"주문 "+u:"주문번호 없음")+" | "+(o.org||(i?"지원 사업 없음":"지원처 없음")),tool:{receipt:o.receipt,product:r.key,orderNo:u,org:o.org,job:o.job,docTypeId:o.docType,orgTypeId:o.orgType,jd:(t.input&&t.input.jd||"").slice(0,4e3),name:t.name||"",text:c}}}function W(e){var t=E(e),r=function(e){var t=n.intakeFields;if(!t||!n.intakeUrl)return null;var r=e.r,o={receipt:r.receipt,product:e.p.key,orderNo:e.no,org:r.org,job:r.job,docTypeId:r.docType,orgTypeId:r.orgType,jd:e.tool.jd,name:e.tool.name},a=e.text,c=w(a,i-JSON.stringify(o).length-40),u=a.slice(c),d=w(u,i),l=u.slice(0,d),s=u.slice(d),p=w(s,i),f=s.slice(0,p);o.text=a.slice(0,c),o.more=(l?1:0)+(f?1:0),s.length>p&&(o.clipped=!0);var m={};return m[t.receipt]=r.receipt,m[t.product]=e.p.name+" "+T(e.p.price)+(e.no?" · 주문 "+e.no:""),m[t.summary]=["결제 후 접수 · 주문번호 "+(e.no||"없음")+" · "+e.when,e.who,"결과: "+r.bandLabel+" "+r.total+"점 (서류 합격 기준 "+r.line+"점)","문서: "+r.docLabel+" · 기준: "+r.orgTypeLabel,"영역: "+r.areas.map(function(e){return e.label+" "+e.score}).join(" / "),L(r)+": "+e.reasons.length+"건"+(e.crit?" (결정적 "+e.crit+"건)":""),"파일: "+(e.tool.name||"붙여 넣은 글")+" · 본문 "+a.length.toLocaleString("ko-KR")+"자"+(o.more?" (본문 이어서 칸 "+o.more+"개)":"")].join("\n"),m[t.data]=JSON.stringify(o),l&&(m[t.more1]=JSON.stringify(l)),f&&(m[t.more2]=JSON.stringify(f)),new URLSearchParams(m)}(t);if(r)try{fetch(n.intakeUrl,{method:"POST",mode:"no-cors",body:r,keepalive:r.toString().length<6e4}).catch(function(){})}catch(e){}var o=function(e){return e.receipt=t.r.receipt,e.no=t.no,e.p=t.p,e};return n.notifyUrl?R(e.file,e.name).then(function(r){var o,i,a,c,u=t.r;return o=n.notifyUrl,i=JSON.stringify({v:4,kind:"order",receipt:u.receipt,product:t.p.key,productName:(t.p.name+(t.no?" · 주문 "+t.no:"")).slice(0,40),price:T(t.p.price),orderNo:t.no,orderCode:e.code||"",input:{text:t.text,org:e.input&&e.input.org||u.org||"",job:e.input&&e.input.job||u.job||"",docType:u.docType,orgType:u.orgType,jd:(e.input&&e.input.jd||"").slice(0,6e3)},at:e.at||0,sent:t.now,subject:t.subject,lines:t.lines,org:u.org||"",job:u.job||"",docType:u.docLabel,orgType:u.orgTypeLabel,result:u.bandLabel+" "+u.total+"점 (서류 합격 기준 "+u.line+"점)",areas:u.areas.map(function(e){return e.label+" "+e.score}).join(" / "),reasons:t.reasons,flagged:e.ann&&e.ann.flagged||0,docName:e.name||"붙여 넣은 글",text:t.text,tool:JSON.stringify(t.tool),file:r}),a=window.AbortController?new AbortController:null,c=setTimeout(function(){a&&a.abort()},45e3+1e3*Math.round(i.length/4e4)),fetch(o,{method:"POST",body:i,signal:a?a.signal:void 0}).then(function(e){return e.text()}).then(function(e){clearTimeout(c),e=String(e||"").trim();var t=/^(ok|dup)(?::(\w+))?$/.exec(e),n=t?t[2]||"manual":e;return{ok:!!t&&"canceled"!==n,status:n,raw:e}},function(){if(clearTimeout(c),!1===navigator.onLine)return{ok:!1,status:"offline"};try{fetch(o,{method:"POST",mode:"no-cors",body:i}).catch(function(){})}catch(e){}return{ok:!0,status:"unconfirmed"}})}).then(function(e){return!e.ok&&r&&"offline"!==e.status&&(e.ok=!0,e.status="form:"+e.status),o(e)}):Promise.resolve(o({ok:!!r,status:r?"form":"none"}))}function D(e){["ordWork","ordForm","ordDone"].forEach(function(t){u(t).hidden=t!==e})}function F(e){return e.filter(function(e){return e[1]}).map(function(e){return"<div><dt>"+e[0]+"</dt><dd>"+e[1]+"</dd></div>"}).join("")}function I(e,t){D("ordDone");var r,o,i=e.p,a=/care/i.test(i.key),c=e.status,l="결제하신 이메일로 <b>"+d(i.sla.replace(/^결제 확인 후 /,"").replace(/에? ?(PDF로 )?이메일 발송$/,""))+"에</b> 보내 드립니다.";"sent"===c?(o=a?"합격예측 PDF를 보냈습니다":"PDF 리포트를 보냈습니다",r="결제하신 이메일로 <b>합격예측 PDF</b>를 보냈습니다. 몇 분 안에 오지 않으면 스팸함도 확인해 주세요."+(a?" 전문 컨설턴트의 첨삭본은 <b>3영업일 안에</b> 같은 이메일로 보내 드립니다.":"")):"waiting"===c?(o="입금을 기다리고 있습니다",r="문서는 접수됐습니다. <b>입금이 확인되는 대로</b> 결제하신 이메일로 PDF 리포트를 자동으로 보내 드립니다. 이 창은 닫아도 됩니다."):"queued"===c?(o="결제를 확인하고 있습니다",r="문서는 접수됐습니다. 결제가 확인되면 <b>몇 분 안에</b> 결제하신 이메일로 PDF 리포트를 보내 드립니다. 이 창은 닫아도 됩니다."):(o="문서 접수가 끝났습니다",r=l),u("ordDoneHead").textContent=o,u("ordDoneText").innerHTML=r,u("ordDone").classList.toggle("is-wait","waiting"===c||"queued"===c),u("ordDoneSum").innerHTML=F([["주문번호",d(e.no||"입력 없음")],["상품",d(i.name)],["접수번호",d(e.receipt)]].concat(t||[]));try{u("ordDone").focus()}catch(e){}if(g&&(clearInterval(g),g=null),("waiting"===c||"queued"===c)&&n.notifyUrl&&e.no){var s=0;g=setInterval(function(){++s>40?clearInterval(g):fetch(n.notifyUrl+"?s="+encodeURIComponent(e.no)+"&r="+encodeURIComponent(e.receipt)).then(function(e){return e.text()}).then(function(n){var r=/^st:(\w+)/.exec(String(n||""));r&&("sent"!==r[1]&&"manual"!==r[1]||(clearInterval(g),g=null,e.status="sent"===r[1]?"sent":"manual",z({receipt:e.receipt,no:e.no,product:i.key,status:e.status}),I(e,t)))}).catch(function(){})},s<3?15e3:3e4)}}function O(e,t){var r=t&&"offline"===t.status?"인터넷 연결이 끊겨 보내지 못했습니다. 연결을 확인하고 다시 보내 주세요.":t&&"limit"===t.status?"지금 접수가 많아 잠시 뒤에 다시 보내 주세요.":t&&"used"===t.status?"이 주문으로는 이미 다른 문서가 접수됐습니다. 주문 하나에 문서 하나를 받습니다. 다른 문서는 새로 결제해 주시고, 착오라면 "+d(n.contactEmail||"contact@skkc.co.kr")+" 로 주문번호를 알려 주세요.":t&&"canceled"===t.status?"취소된 주문입니다. 다시 결제한 뒤 접수해 주세요.":t&&"busy"===t.status?"접수가 몰리고 있습니다. 잠시 뒤 다시 보내 주세요.":"문서를 보내지 못했습니다. 다시 보내 주세요. 계속 안 되면 "+d(n.contactEmail||"contact@skkc.co.kr")+" 로 주문번호와 문서를 보내 주시면 바로 시작합니다.",o=u(e);o.innerHTML=r,o.hidden=!1}function U(t){try{var n=e.analyze(t.input);return n.ok?{r:n,ann:e.annotate(t.input,n)}:null}catch(e){return null}}function B(t,n){var r=U(t);if(r){var o=p||t.product,i=k(o);D("ordWork"),u("ordWorkTitle").textContent=n?"결제가 확인되었습니다. 판정한 문서를 보내고 있습니다":"판정한 문서를 보내고 있습니다",u("ordWorkSum").innerHTML=F([["주문번호",d(n||"")],["상품",d(i.name)],["문서",d(t.name||"붙여 넣은 글")],[e.isBizType(r.r.docType)?"지원 사업":"지원처",d(r.r.org||"")],["판정",d(r.r.bandLabel+" "+r.r.total+"점")]]),u("ordWorkBusy").hidden=!1,u("ordWorkErr").hidden=!0,u("ordWorkRetry").hidden=!0,u("ordWorkAsk").hidden=!0,W({product:o,no:n,code:n&&n===s?f:"",at:t.at,r:r.r,ann:r.ann,input:t.input,text:e.normalize(t.input.text),name:t.name,via:n&&s?"auto":"form"}).then(function(e){if(u("ordWorkBusy").hidden=!0,!e.ok)return O("ordWorkErr",e),void(u("ordWorkRetry").hidden=!1);z({receipt:e.receipt,no:e.no,product:o,org:r.r.org,status:e.status}),I(e,[["문서",d(t.name||"붙여 넣은 글")]])})}else P()}function P(){D("ordForm"),p&&(u("ordProduct").value=p),s&&(u("ordNo").value=s)}function H(){var e=u("ordText").value.replace(/\s/g,"").length;u("ordCount").textContent=e?"공백 제외 "+e.toLocaleString("ko-KR")+"자"+(e<200?" · 200자 이상 필요":""):""}}();
+(function () {
+  'use strict';
+  var B = window.BU || { cats: {} }, S = window.BUStore, U = window.BUUtil;
+  var root = document.getElementById('orderPage');
+  if (!root || !U || !S) return;
+  var $ = function (id) { return document.getElementById(id); }, esc = U.esc, ls = U.ls, ss = U.ss;
+  var LEGACY = { report: '합불 합격예측', care: '합불 첨삭(Edit)', bizReport: '합불 사업계획서 합격예측', bizCare: '합불 사업계획서 첨삭(Edit)' };
+  var TTL = 3 * 86400000;
+  function clean(v) { return String(v || '').replace(/[^0-9A-Za-z-]/g, '').slice(0, 40); }
+  var q = new URLSearchParams(location.search), qNo = clean(q.get('no')), qP = String(q.get('p') || ''), qC = String(q.get('c') || '').replace(/[^0-9A-Za-z_-]/g, '').slice(0, 60);
+  var qCat = /^bu-/.test(qP) && B.cats[qP.slice(3)] ? qP.slice(3) : '', qLegacy = !qCat && LEGACY[qP] ? qP : '';
+
+  function catInfo(cat, legacy) {
+    if (legacy) return { key: legacy, name: LEGACY[legacy], priceText: '', days: 3, legacy: true };
+    var c = B.cats[cat] || B.cats.report; c.key = B.cats[cat] ? cat : 'report'; return c;
+  }
+  function show(id) { ['oWork', 'oForm', 'oDone'].forEach(function (k) { $(k).hidden = k !== id; }); }
+  function rows(list) { return list.filter(function (x) { return x[1]; }).map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join(''); }
+  function firstLine(t) { var s = String(t || '').split('\n').filter(function (x) { return x.trim(); })[0] || ''; return s.length > 60 ? s.slice(0, 58) + '…' : s; }
+  function filesText(rec) {
+    var n = (rec.files || []).length, tot = (rec.files || []).reduce(function (s, f) { return s + (f.size || 0); }, 0);
+    return n ? n + '개 (' + U.size(tot) + ')' : '없음';
+  }
+  // 영업일(토, 일 제외) n일 뒤 날짜. 공휴일은 따로 빼지 않는다
+  function dueText(n) {
+    var t = new Date(Date.now() + 9 * 3600000), k = 0;
+    while (k < n) { t = new Date(t.getTime() + 86400000); var w = t.getUTCDay(); if (w !== 0 && w !== 6) k++; }
+    return (t.getUTCMonth() + 1) + '월 ' + t.getUTCDate() + '일(' + '일월화수목금토'.charAt(t.getUTCDay()) + ')';
+  }
+  function b64(f) {
+    return new Promise(function (res) {
+      try {
+        var fr = new FileReader();
+        fr.onload = function () { res(String(fr.result).split(',')[1] || ''); };
+        fr.onerror = function () { res(''); };
+        fr.readAsDataURL(f.buf instanceof Blob ? f.buf : new Blob([f.buf], { type: f.type || 'application/octet-stream' }));
+      } catch (e) { res(''); }
+    });
+  }
+
+  /* ---------- 서버로 보내기 ---------- */
+  // 답을 못 읽으면(브라우저 정책, 느린 응답) 한 번 더 보내 두고 보낸 것으로 본다. 같은 접수번호는 서버가 거른다
+  function post(body) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 60000 + Math.round(body.length / 30000) * 1000);
+    return fetch(B.notifyUrl, { method: 'POST', body: body, signal: ctl ? ctl.signal : undefined }).then(function (r) { return r.text(); }).then(function (t) {
+      clearTimeout(timer); t = String(t || '').trim();
+      // ok:sent | ok:waiting | ok:queued | ok:manual | ok:canceled | dup:<상태> | used | busy | limit | skip | error
+      var m = /^(ok|dup)(?::(\w+))?$/.exec(t), st = m ? (m[2] || 'manual') : t;
+      return { ok: !!m && st !== 'canceled', status: st };
+    }, function () {
+      clearTimeout(timer);
+      if (navigator.onLine === false) return { ok: false, status: 'offline' };
+      try { fetch(B.notifyUrl, { method: 'POST', mode: 'no-cors', body: body }).catch(function () {}); } catch (e) { /* 무시 */ }
+      return { ok: true, status: 'unconfirmed' };
+    });
+  }
+  // 진행 막대: 올리는 양으로 걸릴 시간을 어림해 천천히 채운다
+  var barT = 0;
+  function bar(bytes) {
+    var el = $('oBar'), t0 = Date.now(), est = 5000 + bytes / 350;
+    clearInterval(barT); el.style.width = '4%';
+    barT = setInterval(function () { el.style.width = Math.round(4 + 88 * (1 - Math.exp(-(Date.now() - t0) / est))) + '%'; }, 250);
+    return function (ok) { clearInterval(barT); el.style.width = ok ? '100%' : '0'; };
+  }
+  function send(rec, no, code, via) {
+    var c = catInfo(rec.cat, rec.legacy);
+    return Promise.all((rec.files || []).map(function (f) { return b64(f).then(function (data) { return { name: f.name, type: f.type, size: f.size, data: data }; }); })).then(function (files) {
+      var body = JSON.stringify({
+        v: 1, kind: 'bu', receipt: rec.receipt, cat: c.key, legacy: c.legacy ? 1 : 0, catName: c.name, price: c.priceText || '', paid: qCat || qLegacy || '',
+        orderNo: no, orderCode: code || '', req: rec.req, files: files.filter(function (f) { return f.data; }), lost: rec.lost || [],
+        at: rec.at || 0, sent: Date.now(), via: via, page: location.href.split('?')[0]
+      });
+      return post(body);
+    });
+  }
+  function done(rec, no, res) {
+    ls('bu:sent', JSON.stringify({ no: no, receipt: rec.receipt, cat: rec.cat, legacy: rec.legacy || '', status: res.status, files: (rec.files || []).length, at: Date.now() }));
+    S.del('pending'); ls('bu:pend', null); ss('bu:pay', null);
+    if (!rec.legacy) ls('bu:req:' + rec.cat, null);
+  }
+  function failMsg(res) {
+    var mail = esc(B.contact || 'contact@skkc.co.kr');
+    return res && res.status === 'offline' ? '인터넷 연결이 끊겨 보내지 못했어요. 연결을 확인하고 다시 보내 주세요.'
+      : res && res.status === 'limit' ? '지금 접수가 몰려 있어요. 1분 뒤 다시 보내 주세요.'
+      : res && res.status === 'busy' ? '접수가 몰리고 있어요. 잠시 뒤 다시 보내 주세요.'
+      : res && res.status === 'used' ? '이 주문번호로는 이미 다른 의뢰서가 접수됐어요. 주문 하나에 의뢰 하나를 받습니다. 착오라면 ' + mail + ' 로 주문번호를 알려 주세요.'
+      : res && res.status === 'canceled' ? '취소된 주문이에요. 다시 결제한 뒤 접수해 주세요.'
+      : res && res.status === 'skip' ? '요청사항이 비어 있거나 접수번호가 올바르지 않아요. 아래에서 다시 적어 보내 주세요.'
+      : '의뢰서를 보내지 못했어요. 다시 보내 주세요. 계속 안 되면 ' + mail + ' 로 주문번호와 요청사항을 보내 주시면 바로 시작합니다.';
+  }
+
+  /* ---------- 접수 끝 화면 ---------- */
+  var poll = 0;
+  function finished(info) {
+    show('oDone');
+    var c = catInfo(info.cat, info.legacy), st = info.status, wait = st === 'waiting' || st === 'queued', due = dueText(c.days || 3), h, t, steps;
+    if (st === 'sent') {
+      h = '의뢰가 접수됐어요';
+      t = '결제를 확인했고, 결제하신 이메일로 접수 확인 메일을 보냈어요. 이제 사람이 요청사항을 읽고 초안을 쓰기 시작합니다. 메일이 보이지 않으면 스팸함도 확인해 주세요.';
+      steps = [['결제 완료', '', 1], ['의뢰서 접수', '요청사항과 참고 파일이 작성자에게 전달됐어요.', 1], ['사람이 초안 작성', '요청사항과 자료를 읽고 처음부터 씁니다.', 2], ['카피킬러 검수', '표절률과 AI 작성률을 확인합니다.', 0], ['이메일로 전달', '늦어도 ' + due + '까지 보내 드려요.', 0]];
+    } else if (st === 'waiting') {
+      h = '입금을 기다리고 있어요';
+      t = '의뢰서는 접수됐어요. 입금이 확인되면 바로 작업을 시작하고, 결제하신 이메일로 접수 확인 메일을 보내 드려요. 이 창은 닫아도 돼요.';
+      steps = [['의뢰서 접수', '요청사항과 참고 파일을 받았어요.', 1], ['입금 확인', '입금이 확인되면 바로 시작합니다.', 2], ['사람이 초안 작성', '', 0], ['카피킬러 검수', '', 0], ['이메일로 전달', '입금 확인 뒤 영업일 ' + (c.days || 3) + '일 안에 보내 드려요.', 0]];
+    } else {
+      h = st === 'queued' ? '결제를 확인하고 있어요' : '의뢰서가 접수됐어요';
+      t = st === 'queued' ? '의뢰서는 접수됐어요. 결제가 확인되면 몇 분 안에 결제하신 이메일로 접수 확인 메일을 보내 드려요. 이 창은 닫아도 돼요.'
+        : '결제를 확인한 뒤 결제하신 이메일로 접수 확인 메일을 보내 드려요. 확인되는 대로 바로 작업을 시작합니다.';
+      steps = [['의뢰서 접수', '요청사항과 참고 파일을 받았어요.', 1], ['결제 확인', '', 2], ['사람이 초안 작성', '', 0], ['카피킬러 검수', '', 0], ['이메일로 전달', '영업일 ' + (c.days || 3) + '일 안에 보내 드려요.', 0]];
+    }
+    $('oDoneH').textContent = h; $('oDoneT').textContent = t;
+    $('oDone').classList.toggle('is-wait', wait);
+    $('oDoneSum').innerHTML = rows([['주문번호', esc(info.no || '입력 없음')], ['분야', esc(c.name + (c.priceText ? ', ' + c.priceText : ''))], ['접수번호', esc(info.receipt)], ['참고 파일', info.files != null ? (info.files ? info.files + '개' : '없음') : '']]);
+    $('oTl').innerHTML = steps.map(function (s) { return '<li class="' + (s[2] === 1 ? 'is-done' : s[2] === 2 ? 'is-now' : '') + '"><b>' + esc(s[0]) + '</b>' + (s[1] ? esc(s[1]) : '') + '</li>'; }).join('');
+    try { $('oDone').focus(); } catch (e) { /* 무시 */ }
+    clearInterval(poll);
+    if (wait && B.notifyUrl && info.no) {
+      var n = 0;
+      poll = setInterval(function () {
+        if (++n > 40) { clearInterval(poll); return; }
+        fetch(B.notifyUrl + '?s=' + encodeURIComponent(info.no) + '&r=' + encodeURIComponent(info.receipt)).then(function (x) { return x.text(); }).then(function (x) {
+          var m = /^st:(\w+)/.exec(String(x || '')); if (!m || m[1] === info.status) return;
+          if (m[1] === 'sent' || m[1] === 'manual') { info.status = m[1]; var s0 = JSON.parse(ls('bu:sent') || '{}'); s0.status = m[1]; ls('bu:sent', JSON.stringify(s0)); finished(info); }
+        }).catch(function () {});
+      }, 20000);
+    }
+  }
+
+  /* ---------- 1) 맡겨 둔 의뢰서가 있으면: 주문번호가 있으면 바로 보내고, 없으면 주문번호를 묻는다 ---------- */
+  var pend = null;
+  function workView(rec, title) {
+    var c = catInfo(rec.cat, rec.legacy);
+    show('oWork');
+    $('oWorkH').textContent = title;
+    $('oWorkSum').innerHTML = rows([['주문번호', esc(qNo || '')], ['분야', esc(c.name)], ['요청사항', esc(firstLine(rec.req))], ['참고 파일', esc(filesText(rec))]]);
+    $('oErr').hidden = true; $('oRetryBox').hidden = true; $('oAsk').hidden = true;
+  }
+  function sendPending(rec, no, code) {
+    workView(rec, '의뢰서를 보내고 있어요');
+    $('oWorkSum').innerHTML = rows([['주문번호', esc(no)], ['분야', esc(catInfo(rec.cat, rec.legacy).name)], ['요청사항', esc(firstLine(rec.req))], ['참고 파일', esc(filesText(rec))]]);
+    $('oMsg').textContent = (rec.files || []).length ? '참고 파일을 함께 올리고 있어요. 창을 닫지 말고 잠시만 기다려 주세요.' : '잠시만 기다려 주세요. 창을 닫지 마세요.';
+    $('oMsg').hidden = false; $('oBar').parentNode.hidden = false;
+    var stop = bar((rec.files || []).reduce(function (s, f) { return s + (f.size || 0); }, 0) * 1.35 + rec.req.length);
+    send(rec, no, code, no === qNo && qNo ? 'auto' : 'ask').then(function (res) {
+      stop(res.ok);
+      if (!res.ok) { $('oErr').innerHTML = failMsg(res); $('oErr').hidden = false; $('oRetryBox').hidden = res.status === 'used' || res.status === 'canceled'; $('oMsg').hidden = true; return; }
+      done(rec, no, res);
+      var lost = (rec.lost || []).length;
+      finished({ no: no, receipt: rec.receipt, cat: rec.cat, legacy: rec.legacy, status: res.status, files: (rec.files || []).length });
+      if (lost) { $('oDoneT').textContent += ' 참고 파일 ' + lost + '개(' + rec.lost.join(', ') + ')는 이 브라우저에 남지 않았어요. 접수 확인 메일에 답장으로 보내 주세요.'; }
+    });
+  }
+  function askNo(rec) {
+    workView(rec, '결제를 마치셨나요?');
+    $('oBar').parentNode.hidden = true;
+    $('oMsg').textContent = '써 두신 의뢰서가 이 브라우저에 남아 있어요. 결제를 마쳤다면 주문번호를 적어 보내 주세요. 바로 접수돼요.'; $('oMsg').hidden = false;
+    $('oAsk').hidden = false;
+  }
+  $('oAskSend').addEventListener('click', function () {
+    var no = clean($('oAskNo').value);
+    if (no.length < 6) { $('oErr').textContent = '결제 완료 화면이나 주문 확인 문자, 메일에 있는 주문번호를 적어 주세요.'; $('oErr').hidden = false; $('oAskNo').focus(); return; }
+    $('oAsk').hidden = true; sendPending(pend, no, '');
+  });
+  $('oAskNew').addEventListener('click', function () { openForm(); });
+  $('oRetry').addEventListener('click', function () { sendPending(pend, clean($('oAskNo').value) || qNo, qC); });
+
+  /* ---------- 2) 의뢰서가 이 브라우저에 없으면: 주문번호와 의뢰 내용을 받는다 ---------- */
+  var files = [], sel = $('oCat'), oReq = $('oReq');
+  function openForm() {
+    show('oForm');
+    if (qLegacy) {
+      sel.insertAdjacentHTML('afterbegin', '<option value="legacy:' + esc(qLegacy) + '">' + esc(LEGACY[qLegacy]) + '</option>');
+      sel.value = 'legacy:' + qLegacy;
+      oReq.placeholder = '첨삭받을 문서를 아래에 파일로 올리고, 지원처와 직무, 원하는 방향을 적어 주세요.';
+    } else if (qCat) sel.value = qCat;
+    if (qNo) $('oNo').value = qNo;
+    fill();
+  }
+  function fill() {
+    var v = sel.value; if (/^legacy:/.test(v) || oReq.value.trim()) return;
+    var saved = ls('bu:req:' + v); if (saved) oReq.value = saved;
+    var c = B.cats[v]; if (c) oReq.placeholder = c.ph;
+  }
+  sel.addEventListener('change', fill);
+  function renderFiles() {
+    $('oFiles').innerHTML = files.map(function (f, i) { return '<li><span class="fn">' + esc(f.name) + '</span><span class="fs">' + U.size(f.size) + '</span><button type="button" data-rm="' + i + '" aria-label="' + esc(f.name) + ' 빼기">' + (B.icons ? B.icons.x : '×') + '</button></li>'; }).join('');
+  }
+  function addFiles(list) {
+    var err = $('oFormErr'), total = files.reduce(function (s, f) { return s + f.size; }, 0), msg = '';
+    Array.prototype.forEach.call(list || [], function (f) {
+      if (!f || !f.size || files.some(function (x) { return x.name === f.name && x.size === f.size; })) return;
+      if (files.length >= B.maxFiles) { msg = '참고 파일은 ' + B.maxFiles + '개까지 올릴 수 있어요.'; return; }
+      if (total + f.size > B.maxBytes) { msg = '참고 파일은 모두 합쳐 ' + Math.round(B.maxBytes / 1048576) + 'MB까지 올릴 수 있어요. 더 큰 자료는 접수 확인 메일에 답장으로 보내 주세요.'; return; }
+      files.push(f); total += f.size;
+    });
+    renderFiles(); err.textContent = msg; err.hidden = !msg;
+  }
+  var dz = $('oDrop'), fi = $('oFile');
+  dz.addEventListener('click', function () { fi.click(); });
+  fi.addEventListener('change', function () { addFiles(fi.files); fi.value = ''; });
+  ['dragenter', 'dragover'].forEach(function (t) { dz.addEventListener(t, function (ev) { ev.preventDefault(); dz.classList.add('is-over'); }); });
+  ['dragleave', 'dragend', 'drop'].forEach(function (t) { dz.addEventListener(t, function () { dz.classList.remove('is-over'); }); });
+  dz.addEventListener('drop', function (ev) { ev.preventDefault(); if (ev.dataTransfer) addFiles(ev.dataTransfer.files); });
+  $('oFiles').addEventListener('click', function (ev) { var b = ev.target.closest('button[data-rm]'); if (!b) return; files.splice(Number(b.getAttribute('data-rm')), 1); renderFiles(); });
+  $('oForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var err = $('oFormErr'), no = clean($('oNo').value), text = oReq.value.trim(), v = sel.value, legacy = /^legacy:/.test(v) ? v.slice(7) : '';
+    err.hidden = true;
+    if (no.length < 6) { err.textContent = '주문번호를 적어 주세요. 결제 완료 화면이나 주문 확인 문자, 메일에 있는 번호예요.'; err.hidden = false; $('oNo').focus(); return; }
+    if (text.replace(/\s/g, '').length < (B.minReq || 15)) { err.textContent = '요청사항을 조금 더 자세히 적어 주세요. 주제, 분량, 마감일을 알려 주시면 바로 시작할 수 있어요.'; err.hidden = false; oReq.focus(); return; }
+    var btn = $('oSend'); btn.disabled = true; btn.textContent = '보내고 있어요';
+    var rec = { v: 1, receipt: U.receipt(), cat: legacy ? 'legacy' : v, legacy: legacy, req: text, at: Date.now(), files: files.map(function (f) { return { name: f.name, type: f.type || '', size: f.size, buf: f }; }) };
+    send(rec, no, no === qNo ? qC : '', 'form').then(function (res) {
+      btn.disabled = false; btn.textContent = '의뢰서 보내기';
+      if (!res.ok) { err.innerHTML = failMsg(res); err.hidden = false; return; }
+      done(rec, no, res);
+      finished({ no: no, receipt: rec.receipt, cat: rec.cat, legacy: legacy, status: res.status, files: rec.files.length });
+    });
+  });
+
+  /* ---------- 시작 ---------- */
+  var sent = null; try { sent = JSON.parse(ls('bu:sent') || 'null'); } catch (e) { sent = null; }
+  S.get('pending').then(function (rec) {
+    if (!rec || !rec.req) { try { rec = JSON.parse(ls('bu:pend') || 'null'); } catch (e) { rec = null; } }
+    var fresh = rec && rec.req && Date.now() - (rec.at || 0) < TTL ? rec : null;
+    var last = sent && sent.no && Date.now() - (sent.at || 0) < 7 * 86400000 && (!qNo || sent.no === qNo) && (!fresh || (sent.at || 0) > fresh.at) ? sent : null;
+    if (last) finished(last);                          // 이미 보낸 접수 (새로 고침, 뒤로 가기)
+    else if (fresh) { pend = fresh; if (qNo) sendPending(fresh, qNo, qC); else askNo(fresh); }   // 결제하고 돌아옴: 자동 접수
+    else openForm();                                   // 다른 기기, 다른 브라우저: 의뢰 내용을 새로 받는다
+  });
+})();
