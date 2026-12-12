@@ -1,6 +1,6 @@
 <script>
-/* 문서빌드업(hapbul.kr): 문서빌드업 상품과 옛 합불 상품을 결제하면 결제 완료 화면에서 hapbul.kr/order 접수 화면으로 돌려보낸다. 다른 상품 결제에는 아무 일도 하지 않는다.
-   문서빌드업 상품 번호는 BU 에, 옛 합불 상품(150~153)은 MAP 에 있다. 2026.12.07 문서빌드업 추가 */
+/* 빌드업(hapbul.kr): 빌드업 상품과 옛 합불 상품을 결제하면 결제 완료 화면에서 hapbul.kr/order 접수 화면으로 돌려보낸다. 다른 상품 결제에는 아무 일도 하지 않는다.
+   빌드업 상품 번호는 BU 에, 옛 합불 상품(150~153)은 MAP 에 있다. 2026.12.07 빌드업 추가 */
 (function () {
   var MAP = { '150': 'report', '151': 'care', '152': 'bizReport', '153': 'bizCare' }, BU = { '255': 'report', '256': 'thesis', '257': 'cover', '258': 'ppt', '259': 'docs' }, KEY = 'hapbul_pay';
   for (var k in BU) MAP[k] = 'bu-' + BU[k];
@@ -21,11 +21,11 @@
         clearInterval(t);
         // 가상계좌, 무통장은 입금 안내를 먼저 보게 하고 버튼으로 이동한다
         var deposit = /가상계좌|입금 ?계좌|입금 ?기한|무통장/.test(txt);
-        var msg = bu ? (deposit ? '입금 계좌를 확인한 뒤 문서빌드업에서 의뢰서를 접수해 두세요. 입금이 확인되면 바로 작업을 시작해요.' : '결제가 끝났어요. 써 두신 의뢰서를 문서빌드업에서 접수합니다.')
+        var msg = bu ? (deposit ? '입금 계좌를 확인한 뒤 빌드업에서 의뢰서를 접수해 두세요. 입금이 확인되면 바로 작업을 시작해요.' : '결제가 끝났어요. 써 두신 의뢰서를 빌드업에서 접수합니다.')
           : (deposit ? '입금 계좌를 확인한 뒤 문서를 접수해 두세요. 입금이 확인되면 바로 진행합니다.' : '결제가 끝났습니다. 문서를 접수하러 이동합니다.');
         var bar = document.createElement('div');
         bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483000;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center;padding:16px 20px calc(16px + env(safe-area-inset-bottom));background:#0E2250;color:#fff;font:600 15px/1.5 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;box-shadow:0 -10px 30px rgba(14,34,80,.25)';
-        bar.innerHTML = '<span>' + msg + '</span><a href="' + url + '" style="padding:10px 18px;border-radius:10px;background:#1D5FD1;color:#fff;font-weight:800;text-decoration:none">' + (bu ? '문서빌드업에서 의뢰 접수하기' : '문서 접수하기') + '</a>';
+        bar.innerHTML = '<span>' + msg + '</span><a href="' + url + '" style="padding:10px 18px;border-radius:10px;background:#1D5FD1;color:#fff;font-weight:800;text-decoration:none">' + (bu ? '빌드업에서 의뢰 접수하기' : '문서 접수하기') + '</a>';
         document.body.appendChild(bar);
         if (!deposit) setTimeout(function () { location.replace(url); }, 1500);
       }, 300);
