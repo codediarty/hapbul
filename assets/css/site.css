@@ -39,3 +39,26 @@
 .js .hero .tiles>li.is-big{animation-delay:0s}
 @media (max-width: 900px){.plans{grid-template-columns:minmax(0,1fr);max-width:640px}}
 @media (max-width: 560px){.plan{padding:26px 20px 22px}.plans .plan-types{grid-template-columns:minmax(0,1fr)}.plans .plan-v span{display:block;margin:6px 0 0}}
+/* 2026.12.13 홍보 띠: AI 일절 사용 안 함, 모든 문서 카피킬러 검수 후 발송 */
+.promo{background:var(--ink);color:#d6deec;font-size:14px;line-height:1.45}
+.promo-in{display:flex;align-items:center;justify-content:center;gap:10px;min-height:40px;padding:8px 0;text-align:center}
+.promo .ico{flex:none;width:18px;height:18px;color:var(--gold)}
+.promo p{margin:0;letter-spacing:-.02em}
+.promo b{color:#fff;font-weight:780}
+.promo-s{display:none}
+.promo a{flex:none;color:var(--gold);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.promo a:hover{color:#fff}
+@media (max-width: 640px){.promo{font-size:13px}.promo-l{display:none}.promo-s{display:inline}.promo a{display:none}}
+.hero-k{display:block;margin-bottom:14px;font-size:clamp(16px,1.5vw,19px);font-weight:760;letter-spacing:-.02em;line-height:1.4;color:var(--blue)}
+/* 2026.12.13 어떤 문서든: 문서 작성·컨설팅 범위 */
+.any{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.any-g{display:flex;flex-direction:column;padding:24px 22px 20px;border-radius:var(--r-l);background:#fff;border:1.5px solid var(--line)}
+.any-g h3{font-size:18px;font-weight:800;letter-spacing:-.035em;color:var(--ink)}
+.any-g ul{list-style:none;margin:14px 0 18px;padding:0;display:grid;gap:7px}
+.any-g li{position:relative;padding-left:14px;font-size:15px;line-height:1.5;color:var(--text)}
+.any-g li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--blue);opacity:.55}
+.any-a{margin-top:auto;display:grid;gap:8px}
+.any-a a{display:block;padding:10px 12px;border-radius:12px;background:var(--soft);color:var(--blue-d);font-size:14.5px;font-weight:750;text-decoration:none;letter-spacing:-.02em}
+.any-a a:hover{background:var(--blue-50)}
+@media (max-width: 960px){.any{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width: 560px){.any{grid-template-columns:minmax(0,1fr)}}
