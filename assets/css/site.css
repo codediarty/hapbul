@@ -62,3 +62,5 @@
 .any-a a:hover{background:var(--blue-50)}
 @media (max-width: 960px){.any{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width: 560px){.any{grid-template-columns:minmax(0,1fr)}}
+
+.prose details.prev{margin:14px 0 0;padding:14px 18px;border:1px solid #E3E9F2;border-radius:12px;background:#F8FAFD}.prose details.prev summary{cursor:pointer;font-weight:700;color:#0E2250}.prose details.prev ul{margin:10px 0 0}.prose details.prev li{font-size:.95em;color:#4A5570}
